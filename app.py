@@ -217,47 +217,43 @@ if st.button("Discover"):
     with st.spinner('Scouring the database...'):
         movies = get_recommendations(genre_id=genre_id, actor_name=selected_actor, decade=selected_decade)
     
-    if movies:
+   if movies:
         st.markdown("---")
         for movie in movies:
             
             # --- THEMED MOVIE CARD (Using custom HTML) ---
             poster_url = f"https://image.tmdb.org/t/p/w500{movie['poster_path']}" if movie.get('poster_path') else "https://via.placeholder.com/500x750.png?text=No+Poster"
             
-            # Use HTML to structure the entire card
+            # No indentation here to prevent the Markdown code block bug!
             movie_card_html = f"""
-            <div class="movie-card">
-                <div style="display: flex; gap: 20px;">
-                    <img src="{poster_url}" width="180" style="border-radius: 10px; box-shadow: 2px 2px 10px rgba(0,0,0,0.5);">
-                    <div style="flex: 1;">
-                        <h2 style="color:#ffffff; margin-top:0;">{movie['title']}</h2>
-                        <p style="color:#cccccc; font-size: 1rem;">{movie['overview']}</p>
-                        <p style="font-size:1.1rem; color:#f1f1f1;">**Rating:** {movie['vote_average']}/10</p>
-                    </div>
-                </div>
-                
-                <h3 style="color:#ffffff; margin-top: 25px;">Take Action</h3>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            """
+<div class="movie-card">
+    <div style="display: flex; gap: 20px;">
+        <img src="{poster_url}" width="180" style="border-radius: 10px; box-shadow: 2px 2px 10px rgba(0,0,0,0.5);">
+        <div style="flex: 1;">
+            <h2 style="color:#ffffff; margin-top:0;">{movie['title']}</h2>
+            <p style="color:#cccccc; font-size: 1rem;">{movie['overview']}</p>
+            <p style="font-size:1.1rem; color:#f1f1f1;"><b>Rating:</b> {movie['vote_average']}/10</p>
+        </div>
+    </div>
+    <h3 style="color:#ffffff; margin-top: 25px;">Take Action</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+"""
             
             # Add Book Affiliate Button
             book_link = generate_amazon_book_link(movie['title'])
             movie_card_html += f'<a href="{book_link}" target="_blank" class="metallic-btn amazon">📚 Buy Book/Novel</a>'
             
-            # Streaming Links (Get data from helper function)
+            # Streaming Links
             providers = get_streaming_providers(movie['id'], region="JM")
             
             if providers:
-                # Prioritize Primary Affiliate Partnerships
-                provider_names = [p['provider_name'] for p in providers]
-                
-                # Check for Amazon Prime (Highest Bounty)
+                # Check for Amazon Prime
                 for provider in providers:
                     if "Amazon" in provider['provider_name']:
                         stream_link = generate_streaming_affiliate_link(movie['title'], provider['provider_name'])
                         movie_card_html += f'<a href="{stream_link}" target="_blank" class="metallic-btn amazon">📺 Stream Prime</a>'
                 
-                # Check for Apple TV+ (Fallback experienced partner)
+                # Check for Apple TV+ 
                 for provider in providers:
                     if "Apple" in provider['provider_name']:
                         stream_link = generate_streaming_affiliate_link(movie['title'], provider['provider_name'])
@@ -269,11 +265,11 @@ if st.button("Discover"):
 
             # Close the HTML card
             movie_card_html += """
-                </div>
-            </div>
-            """
+    </div>
+</div>
+"""
             
-            # Render the complete themed HTML card in Streamlit
+            # Render the complete themed HTML card
             st.markdown(movie_card_html, unsafe_allow_html=True)
             
     else:

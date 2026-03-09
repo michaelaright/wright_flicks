@@ -78,9 +78,13 @@ def generate_streaming_affiliate_link(movie_title, provider_name):
         return f"https://www.google.com/search?q={query}"
 
 # --- STREAMLIT UI ---
-st.set_page_config(page_title="CineMatch & Read", layout="centered")
-st.title("🍿 CineMatch: Discover & Dive Deeper")
-st.write("Tune your preferences to find the perfect movie, see where it's streaming, and grab the source material.")
+st.set_page_config(page_title="Wright Flicks", page_icon="🎬", layout="centered")
+
+# Display your custom logo
+st.image("wrightflicks logo.jpeg", use_container_width=True)
+
+st.title("Wright Flicks")
+st.write("Your Curated Cinematic Guide. Tune your preferences to find the perfect movie, see where it's streaming in Jamaica, and grab the source material.")
 st.markdown("---")
 
 # User Inputs
@@ -145,4 +149,5 @@ if st.button("Find My Match"):
             
             st.markdown("---")
     else:
+
         st.warning("No movies found matching those exact preferences. Try broadening your search!")

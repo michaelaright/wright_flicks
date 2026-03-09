@@ -214,10 +214,11 @@ with col3:
 # Execution Button
 if st.button("Discover"):
     genre_id = genres[selected_genre]
+    
     with st.spinner('Scouring the database...'):
         movies = get_recommendations(genre_id=genre_id, actor_name=selected_actor, decade=selected_decade)
     
-   if movies:
+    if movies:
         st.markdown("---")
         for movie in movies:
             
@@ -274,4 +275,5 @@ if st.button("Discover"):
             
     else:
         st.warning("No movies found! Try broadening your search.")
+
 

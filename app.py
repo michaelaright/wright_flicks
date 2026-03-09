@@ -151,3 +151,196 @@ if st.button("Find My Match"):
     else:
 
         st.warning("No movies found matching those exact preferences. Try broadening your search!")
+
+# --- THEMED MASTER WRAPPER (Paste this in app.py) ---
+st.set_page_config(page_title="Wright Flicks", page_icon="🎬", layout="wide")
+
+# (Keep your helper functions exactly where they are at the top of the file)
+
+# --- WRIGHT FLICKS CUSTOM CSS (The "Industrial Theme Hack") ---
+# We use st.markdown with unsafe_allow_html to inject raw CSS
+themed_style = """
+<style>
+/* Global App Background and Text colors */
+[data-testid="stAppViewContainer"] {
+    background-color: #121212;
+    color: #f1f1f1;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Branded Main Title Style */
+h1#wright-flicks {
+    color: #ffffff !important;
+    font-size: 3.5rem !important;
+    font-weight: 800 !important;
+    margin-top: -30px !important;
+    margin-bottom: 0px !important;
+}
+
+/* Branded Sub-Headline Style */
+.wright-subhead {
+    color: #cccccc;
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+}
+
+/* Industrial Input Styling (Genre, Decade, Text) */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > input {
+    background-color: #262626 !important;
+    color: #e0e0e0 !important;
+    border-radius: 8px !important;
+    border: 1px solid #3d3d3d !important;
+}
+
+/* Thematic Beveled "Discover" Button Hack */
+div.stButton > button {
+    background: linear-gradient(145deg, #4d4d4d, #2a2a2a) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    border: 2px solid #5c5c5c !important; /* The metallic rim */
+    border-radius: 12px !important;
+    box-shadow: inset 2px 2px 5px #6d6d6d, inset -2px -2px 5px #1a1a1a, 3px 3px 10px #000000;
+    transition: all 0.2s ease;
+    width: 100% !important;
+    padding: 10px 0 !important;
+}
+
+div.stButton > button:hover {
+    background: linear-gradient(145deg, #5c5c5c, #3a3a3a) !important;
+    border: 2px solid #7a7a7a !important;
+}
+
+/* Metallic Action Buttons (Buy/Stream) */
+.metallic-btn {
+    background: linear-gradient(180deg, #4d4d4d 0%, #2a2a2a 100%);
+    border: 1px solid #5c5c5c;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 5px;
+    text-align: center;
+    color: #f1f1f1 !important;
+    font-weight: 700;
+    text-decoration: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+/* Specialized Amazon button color hint */
+.metallic-btn.amazon {
+    border-left: 3px solid #ff9900; /* Subtle Amazon orange accent */
+}
+
+/* Specialized Apple button color hint */
+.metallic-btn.apple {
+    border-left: 3px solid #f1f1f1; /* Subtle Apple white accent */
+}
+
+/* Inset Movie Card Styling */
+.movie-card {
+    background-color: #1a1a1a;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: inset 3px 3px 10px #000000, 3px 3px 15px rgba(0,0,0,0.7);
+    margin-bottom: 25px;
+}
+
+</style>
+"""
+st.markdown(themed_style, unsafe_allow_html=True)
+
+
+# --- WRIGHT FLICKS MAIN BRANDING HEADER ---
+header_col1, header_col2 = st.columns([1, 4])
+with header_col1:
+    # Display the logo from GitHub
+    st.image("wrightflicks logo.jpeg", width=150)
+with header_col2:
+    st.title("Wright Flicks")
+    st.markdown('<p class="wright-subhead">Your Curated Cinematic Guide. Tuned for streaming in Jamaica.</p>', unsafe_allow_html=True)
+
+
+# --- BRANDED USER INPUTS ---
+col1, col2, col3 = st.columns(3)
+with col1:
+    genres = {"Any": None, "Action": 28, "Comedy": 35, "Drama": 18, "Sci-Fi": 878, "Thriller": 53, "Horror": 27}
+    selected_genre = st.selectbox("Genre", list(genres.keys()))
+with col2:
+    decades = ["Any", "2020", "2010", "2000", "1990", "1980"]
+    selected_decade = st.selectbox("Decade", decades)
+with col3:
+    selected_actor = st.text_input("Starring (optional)", placeholder="e.g., Keanu Reeves")
+
+# Execution Button
+if st.button("Discover"):
+    genre_id = genres[selected_genre]
+    with st.spinner('Scouring the database...'):
+        movies = get_recommendations(genre_id=genre_id, actor_name=selected_actor, decade=selected_decade)
+    
+    if movies:
+        st.markdown("---")
+        for movie in movies:
+            
+            # --- THEMED MOVIE CARD (Using custom HTML) ---
+            poster_url = f"https://image.tmdb.org/t/p/w500{movie['poster_path']}" if movie.get('poster_path') else "https://via.placeholder.com/500x750.png?text=No+Poster"
+            
+            # Use HTML to structure the entire card
+            movie_card_html = f"""
+            <div class="movie-card">
+                <div style="display: flex; gap: 20px;">
+                    <img src="{poster_url}" width="180" style="border-radius: 10px; box-shadow: 2px 2px 10px rgba(0,0,0,0.5);">
+                    <div style="flex: 1;">
+                        <h2 style="color:#ffffff; margin-top:0;">{movie['title']}</h2>
+                        <p style="color:#cccccc; font-size: 1rem;">{movie['overview']}</p>
+                        <p style="font-size:1.1rem; color:#f1f1f1;">**Rating:** {movie['vote_average']}/10</p>
+                    </div>
+                </div>
+                
+                <h3 style="color:#ffffff; margin-top: 25px;">Take Action</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            """
+            
+            # Add Book Affiliate Button
+            book_link = generate_amazon_book_link(movie['title'])
+            movie_card_html += f'<a href="{book_link}" target="_blank" class="metallic-btn amazon">📚 Buy Book/Novel</a>'
+            
+            # Streaming Links (Get data from helper function)
+            providers = get_streaming_providers(movie['id'], region="JM")
+            
+            if providers:
+                # Prioritize Primary Affiliate Partnerships
+                provider_names = [p['provider_name'] for p in providers]
+                
+                # Check for Amazon Prime (Highest Bounty)
+                for provider in providers:
+                    if "Amazon" in provider['provider_name']:
+                        stream_link = generate_streaming_affiliate_link(movie['title'], provider['provider_name'])
+                        movie_card_html += f'<a href="{stream_link}" target="_blank" class="metallic-btn amazon">📺 Stream Prime</a>'
+                
+                # Check for Apple TV+ (Fallback experienced partner)
+                for provider in providers:
+                    if "Apple" in provider['provider_name']:
+                        stream_link = generate_streaming_affiliate_link(movie['title'], provider['provider_name'])
+                        movie_card_html += f'<a href="{stream_link}" target="_blank" class="metallic-btn apple"> Watch Apple TV</a>'
+            
+            else:
+                # If not streaming
+                movie_card_html += '<p style="font-style:italic; color:#999; margin-top:10px;">*Not currently available on major streaming subscriptions in Jamaica.*</p>'
+
+            # Close the HTML card
+            movie_card_html += """
+                </div>
+            </div>
+            """
+            
+            # Render the complete themed HTML card in Streamlit
+            st.markdown(movie_card_html, unsafe_allow_html=True)
+            
+    else:
+        st.warning("No movies found! Try broadening your search.")

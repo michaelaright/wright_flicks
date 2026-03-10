@@ -126,7 +126,7 @@ with header_col1:
     st.image("wrightflicks logo.jpeg", width=150)
 with header_col2:
     st.title("Wright Flicks")
-    st.markdown('<p class="wright-subhead">Your Curated Cinematic Guide. Tuned for streaming in Jamaica.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="wright-subhead">"Global cinema. Local streaming. Zero guesswork."</p>', unsafe_allow_html=True)
 
 
 # --- BRANDED USER INPUTS ---
@@ -216,3 +216,4 @@ if st.button("Discover"):
             
     else:
         st.warning(f"No {media_choice.lower()} found! Try broadening your search.")
+
